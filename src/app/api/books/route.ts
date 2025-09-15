@@ -23,11 +23,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get all books and calculate reading times based on custom speed
-    const allBooks = await prisma.book.findMany({
-      orderBy: {
-        wordCount: 'desc', // Order by word count (longest books first)
-      },
-    })
+    const allBooks = await prisma.book.findMany()
 
     // Calculate reading times based on custom speed
     const booksWithCustomReadingTime = allBooks.map(book => ({
@@ -52,8 +48,9 @@ export async function GET(request: NextRequest) {
         availableBooks = allCompletableBooks
       }
       
-      // Return the longest book from available books
-      const selectedBook = availableBooks[0]
+      // Return a random book from available books
+      const randomIndex = Math.floor(Math.random() * availableBooks.length)
+      const selectedBook = availableBooks[randomIndex]
       // Only consider it "longest" if it's the actual longest from all completable books
       const isLongest = selectedBook.id === allCompletableBooks[0].id
       
@@ -68,7 +65,7 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    // If no books can be completed, find the shortest book
+    // If no books can be completed, return a random book
     let availableBooks = booksWithCustomReadingTime
     if (excludeId) {
       availableBooks = booksWithCustomReadingTime.filter(book => book.id !== parseInt(excludeId))
@@ -78,7 +75,8 @@ export async function GET(request: NextRequest) {
       availableBooks = booksWithCustomReadingTime
     }
     
-    const shortestBook = availableBooks[availableBooks.length - 1] // Last book (shortest)
+    const randomIndex = Math.floor(Math.random() * availableBooks.length)
+    const shortestBook = availableBooks[randomIndex] // Random book
     
     if (shortestBook) {
       // Calculate how many words can be read in the available time

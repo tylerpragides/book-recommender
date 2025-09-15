@@ -26,7 +26,7 @@ export default function Home() {
   const [book, setBook] = useState<Book | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [readingSpeed, setReadingSpeed] = useState([275]) // Default to 275 wpm
+  const [readingSpeed, setReadingSpeed] = useState([250]) // Default to 250 wpm
 
   const formatTime = (minutes: number) => {
     const hours = Math.floor(minutes / 60)
@@ -113,9 +113,9 @@ export default function Home() {
                   <Slider
                     value={readingSpeed}
                     onValueChange={setReadingSpeed}
-                    max={500}
+                    max={400}
                     min={100}
-                    step={25}
+                    step={5}
                     className="w-full"
                   />
                   <div className="flex justify-between text-sm text-gray-500 mt-2">
@@ -123,7 +123,7 @@ export default function Home() {
                     <span className="font-semibold text-gray-700 dark:text-gray-300">
                       {readingSpeed[0]} wpm
                     </span>
-                    <span>500 wpm</span>
+                    <span>400 wpm</span>
                   </div>
                 </div>
               </div>
