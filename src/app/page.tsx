@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Slider } from '@/components/ui/slider'
 
 interface Book {
   id: number
@@ -26,7 +25,6 @@ export default function Home() {
   const [book, setBook] = useState<Book | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [readingSpeed, setReadingSpeed] = useState([250]) // Default to 250 wpm
 
   const formatTime = (minutes: number) => {
     const hours = Math.floor(minutes / 60)
@@ -53,10 +51,7 @@ export default function Home() {
     setError('')
 
     try {
-      const params = new URLSearchParams({ 
-        time: time.toString(),
-        speed: readingSpeed[0].toString()
-      })
+      const params = new URLSearchParams({ time: time.toString() })
       if (excludeId) {
         params.append('exclude', excludeId.toString())
       }
@@ -99,36 +94,6 @@ export default function Home() {
               Enter how much time you have to read, and we'll recommend a perfect book for you!
             </p>
           </div>
-
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Reading Speed</CardTitle>
-              <CardDescription>
-                Adjust your reading speed (words per minute)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="px-2">
-                  <Slider
-                    value={readingSpeed}
-                    onValueChange={setReadingSpeed}
-                    max={400}
-                    min={100}
-                    step={5}
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-sm text-gray-500 mt-2">
-                    <span>100 wpm</span>
-                    <span className="font-semibold text-gray-700 dark:text-gray-300">
-                      {readingSpeed[0]} wpm
-                    </span>
-                    <span>400 wpm</span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
 
           <Card className="mb-8">
             <CardHeader>
@@ -179,7 +144,7 @@ export default function Home() {
                     <span className="font-semibold">Reading Time:</span> {formatTime(book.readingTime)}
                   </div>
                   <div>
-                    <span className="font-semibold">Reading Speed:</span> {readingSpeed[0]} wpm
+                    <span className="font-semibold">Reading Speed:</span> 275 wpm
                   </div>
                 </div>
                 
@@ -236,7 +201,7 @@ export default function Home() {
           )}
 
           <div className="text-center text-sm text-gray-500 dark:text-gray-400">
-            <p>Reading time estimates are based on your selected reading speed of {readingSpeed[0]} words per minute.</p>
+            <p>Reading time estimates are based on average reading speed of 275 words per minute.</p>
           </div>
         </div>
       </div>
