@@ -159,7 +159,7 @@ export default function Home() {
                     onClick={() => {
                       // Scroll to bottom after a delay to allow results to render
                       setTimeout(() => {
-                        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+                        document.getElementById('book-recommendation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                       }, 500)
                     }}
                   >
@@ -174,7 +174,7 @@ export default function Home() {
           </Card>
 
           {book && (
-            <Card className="mb-8">
+            <Card id="book-recommendation" className="mb-8">
               <CardHeader>
                 <CardTitle className="text-2xl">{book.title}</CardTitle>
                 <CardDescription className="text-lg">
