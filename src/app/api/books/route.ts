@@ -16,50 +16,42 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid time parameter' }, { status: 400 })
     }
 
-    // First, try to find books that can be completed within the given time
-    const completableWhereClause: any = {
-      readingTime: {
-        lte: time, // Can be completed within the time
+    // First, get ALL books that can be completed within the given time (without exclusions)
+    const allCompletableBooks = await prisma.book.findMany({
+      where: {
+        readingTime: {
+          lte: time, // Can be completed within the time
+        },
       },
-    }
-
-    // Exclude a specific book if provided (for "Find Another" functionality)
-    if (excludeId) {
-      completableWhereClause.id = {
-        not: parseInt(excludeId),
-      }
-    }
-
-    const completableBooks = await prisma.book.findMany({
-      where: completableWhereClause,
       orderBy: {
         readingTime: 'desc', // Prioritize longest books that can be completed
       },
     })
 
-    if (completableBooks.length > 0) {
-      // If we have an excludeId, filter out that book and still prioritize longest
-      let availableBooks = completableBooks
+    if (allCompletableBooks.length > 0) {
+      // If we have an excludeId, filter out that book
+      let availableBooks = allCompletableBooks
       if (excludeId) {
-        availableBooks = completableBooks.filter(book => book.id !== parseInt(excludeId))
+        availableBooks = allCompletableBooks.filter(book => book.id !== parseInt(excludeId))
       }
       
       // If no books available after filtering, fall back to all completable books
       if (availableBooks.length === 0) {
-        availableBooks = completableBooks
+        availableBooks = allCompletableBooks
       }
       
-      // Return the longest book that can be completed (first in the ordered list)
-      const longestBook = availableBooks[0]
-      const isLongest = !excludeId || availableBooks.length === completableBooks.length
+      // Return the longest book from available books
+      const selectedBook = availableBooks[0]
+      // Only consider it "longest" if it's the actual longest from all completable books
+      const isLongest = selectedBook.id === allCompletableBooks[0].id
       
       return NextResponse.json({
-        ...longestBook,
+        ...selectedBook,
         canComplete: true,
-        pagesReadable: longestBook.pages,
-        totalPages: longestBook.pages,
-        wordsReadable: longestBook.wordCount,
-        totalWords: longestBook.wordCount,
+        pagesReadable: selectedBook.pages,
+        totalPages: selectedBook.pages,
+        wordsReadable: selectedBook.wordCount,
+        totalWords: selectedBook.wordCount,
         isLongest: isLongest
       })
     }
