@@ -229,7 +229,7 @@ export default function Home() {
                   className="w-full"
                   disabled={loading}
                 >
-                  {loading ? 'Finding Another...' : 'Find Another Book'}
+                  {loading ? 'Feeling Lucky...' : '🎲 Feeling Lucky'}
                 </Button>
               </CardContent>
             </Card>

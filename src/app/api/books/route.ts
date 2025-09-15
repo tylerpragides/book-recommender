@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     )
 
     if (allCompletableBooks.length > 0) {
-      // If we have an excludeId, filter out that book
+      // If we have an excludeId, filter out that book (for "Find Another" functionality)
       let availableBooks = allCompletableBooks
       if (excludeId) {
         availableBooks = allCompletableBooks.filter(book => book.id !== parseInt(excludeId))
@@ -48,9 +48,16 @@ export async function GET(request: NextRequest) {
         availableBooks = allCompletableBooks
       }
       
-      // Return a random book from available books
-      const randomIndex = Math.floor(Math.random() * availableBooks.length)
-      const selectedBook = availableBooks[randomIndex]
+      // If excludeId exists, return random book (for "Find Another")
+      // Otherwise, return longest book (for initial "Find Book")
+      let selectedBook
+      if (excludeId) {
+        const randomIndex = Math.floor(Math.random() * availableBooks.length)
+        selectedBook = availableBooks[randomIndex]
+      } else {
+        selectedBook = availableBooks[0] // Longest book
+      }
+      
       // Only consider it "longest" if it's the actual longest from all completable books
       const isLongest = selectedBook.id === allCompletableBooks[0].id
       
@@ -65,7 +72,7 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    // If no books can be completed, return a random book
+    // If no books can be completed, find the shortest book (for initial) or random (for "Find Another")
     let availableBooks = booksWithCustomReadingTime
     if (excludeId) {
       availableBooks = booksWithCustomReadingTime.filter(book => book.id !== parseInt(excludeId))
@@ -75,8 +82,15 @@ export async function GET(request: NextRequest) {
       availableBooks = booksWithCustomReadingTime
     }
     
-    const randomIndex = Math.floor(Math.random() * availableBooks.length)
-    const shortestBook = availableBooks[randomIndex] // Random book
+    let shortestBook
+    if (excludeId) {
+      // Random book for "Find Another"
+      const randomIndex = Math.floor(Math.random() * availableBooks.length)
+      shortestBook = availableBooks[randomIndex]
+    } else {
+      // Shortest book for initial request
+      shortestBook = availableBooks[availableBooks.length - 1]
+    }
     
     if (shortestBook) {
       // Calculate how many words can be read in the available time
