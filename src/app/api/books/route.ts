@@ -51,11 +51,16 @@ export async function GET(request: NextRequest) {
       
       // Return the longest book that can be completed (first in the ordered list)
       const longestBook = availableBooks[0]
+      const isLongest = !excludeId || availableBooks.length === completableBooks.length
+      
       return NextResponse.json({
         ...longestBook,
         canComplete: true,
         pagesReadable: longestBook.pages,
-        totalPages: longestBook.pages
+        totalPages: longestBook.pages,
+        wordsReadable: longestBook.wordCount,
+        totalWords: longestBook.wordCount,
+        isLongest: isLongest
       })
     }
 
@@ -68,14 +73,17 @@ export async function GET(request: NextRequest) {
     })
     
     if (shortestBook) {
-      // Calculate how many pages can be read in the available time
-      const pagesReadable = Math.floor((time / shortestBook.readingTime) * shortestBook.pages)
+      // Calculate how many words can be read in the available time
+      const wordsReadable = Math.floor((time / shortestBook.readingTime) * shortestBook.wordCount)
+      const pagesReadable = Math.floor((wordsReadable / shortestBook.wordCount) * shortestBook.pages)
       
       return NextResponse.json({
         ...shortestBook,
         canComplete: false,
         pagesReadable: Math.min(pagesReadable, shortestBook.pages),
-        totalPages: shortestBook.pages
+        totalPages: shortestBook.pages,
+        wordsReadable: Math.min(wordsReadable, shortestBook.wordCount),
+        totalWords: shortestBook.wordCount
       })
     }
     

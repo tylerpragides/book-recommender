@@ -10,10 +10,14 @@ interface Book {
   title: string
   author: string
   pages: number
+  wordCount: number
   readingTime: number
   canComplete: boolean
   pagesReadable: number
   totalPages: number
+  wordsReadable: number
+  totalWords: number
+  isLongest?: boolean
 }
 
 export default function Home() {
@@ -134,7 +138,13 @@ export default function Home() {
                     <span className="font-semibold">Pages:</span> {book.pages}
                   </div>
                   <div>
+                    <span className="font-semibold">Words:</span> {book.wordCount.toLocaleString()}
+                  </div>
+                  <div>
                     <span className="font-semibold">Reading Time:</span> {formatTime(book.readingTime)}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Reading Speed:</span> 275 wpm
                   </div>
                 </div>
                 
@@ -144,7 +154,8 @@ export default function Home() {
                       <span className="text-yellow-600 dark:text-yellow-400 font-semibold">📖 Reading Progress</span>
                     </div>
                     <p className="text-sm text-yellow-700 dark:text-yellow-300">
-                      You can read <span className="font-semibold">{book.pagesReadable} / {book.totalPages}</span> pages in your available time.
+                      You can read <span className="font-semibold">{book.pagesReadable} / {book.totalPages}</span> pages 
+                      ({book.wordsReadable.toLocaleString()} / {book.totalWords.toLocaleString()} words) in your available time.
                     </p>
                     <div className="mt-2 bg-yellow-200 dark:bg-yellow-800 rounded-full h-2">
                       <div 
@@ -161,7 +172,8 @@ export default function Home() {
                       <span className="text-green-600 dark:text-green-400 font-semibold">✅ Perfect Match!</span>
                     </div>
                     <p className="text-sm text-green-700 dark:text-green-300">
-                      You can complete this entire book in your available time. This is the longest book you can finish!
+                      You can complete this entire book in your available time.
+                      {book.isLongest && " This is the longest book you can finish!"}
                     </p>
                   </div>
                 )}
@@ -179,7 +191,7 @@ export default function Home() {
           )}
 
           <div className="text-center text-sm text-gray-500 dark:text-gray-400">
-            <p>Reading time estimates are based on average reading speed of 1 page per minute.</p>
+            <p>Reading time estimates are based on average reading speed of 275 words per minute.</p>
           </div>
         </div>
       </div>

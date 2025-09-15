@@ -2,129 +2,149 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
-// Average reading speed: 200-250 words per minute
-// Average words per page: 250-300 words
-// So roughly 1 page per minute for average readers
+// Average reading speed: 275 words per minute (middle of 250-300 range)
+// Reading time calculated as: wordCount / 275
+
 const books = [
   {
     title: "The Great Gatsby",
     author: "F. Scott Fitzgerald",
     pages: 180,
-    readingTime: 180, // 3 hours
+    wordCount: 47000,
+    readingTime: Math.ceil(47000 / 275), // ~171 minutes (2.8 hours)
   },
   {
     title: "To Kill a Mockingbird",
     author: "Harper Lee",
     pages: 281,
-    readingTime: 281, // ~4.7 hours
+    wordCount: 99000,
+    readingTime: Math.ceil(99000 / 275), // ~360 minutes (6 hours)
   },
   {
     title: "1984",
     author: "George Orwell",
     pages: 328,
-    readingTime: 328, // ~5.5 hours
+    wordCount: 89000,
+    readingTime: Math.ceil(89000 / 275), // ~324 minutes (5.4 hours)
   },
   {
     title: "Pride and Prejudice",
     author: "Jane Austen",
     pages: 432,
-    readingTime: 432, // ~7.2 hours
+    wordCount: 122000,
+    readingTime: Math.ceil(122000 / 275), // ~444 minutes (7.4 hours)
   },
   {
     title: "The Catcher in the Rye",
     author: "J.D. Salinger",
     pages: 214,
-    readingTime: 214, // ~3.6 hours
+    wordCount: 73000,
+    readingTime: Math.ceil(73000 / 275), // ~266 minutes (4.4 hours)
   },
   {
     title: "The Hobbit",
     author: "J.R.R. Tolkien",
     pages: 310,
-    readingTime: 310, // ~5.2 hours
+    wordCount: 95000,
+    readingTime: Math.ceil(95000 / 275), // ~346 minutes (5.8 hours)
   },
   {
     title: "Animal Farm",
     author: "George Orwell",
     pages: 112,
-    readingTime: 112, // ~1.9 hours
+    wordCount: 30000,
+    readingTime: Math.ceil(30000 / 275), // ~109 minutes (1.8 hours)
   },
   {
     title: "The Old Man and the Sea",
     author: "Ernest Hemingway",
     pages: 127,
-    readingTime: 127, // ~2.1 hours
+    wordCount: 27000,
+    readingTime: Math.ceil(27000 / 275), // ~98 minutes (1.6 hours)
   },
   {
     title: "The Alchemist",
     author: "Paulo Coelho",
     pages: 163,
-    readingTime: 163, // ~2.7 hours
+    wordCount: 35000,
+    readingTime: Math.ceil(35000 / 275), // ~127 minutes (2.1 hours)
   },
   {
     title: "The Little Prince",
     author: "Antoine de Saint-Exupéry",
     pages: 96,
-    readingTime: 96, // ~1.6 hours
+    wordCount: 16000,
+    readingTime: Math.ceil(16000 / 275), // ~58 minutes (1 hour)
   },
   {
     title: "Siddhartha",
     author: "Hermann Hesse",
     pages: 152,
-    readingTime: 152, // ~2.5 hours
+    wordCount: 32000,
+    readingTime: Math.ceil(32000 / 275), // ~116 minutes (1.9 hours)
   },
   {
     title: "The Metamorphosis",
     author: "Franz Kafka",
     pages: 55,
-    readingTime: 55, // ~1 hour
+    wordCount: 12000,
+    readingTime: Math.ceil(12000 / 275), // ~44 minutes (0.7 hours)
   },
   {
     title: "The Stranger",
     author: "Albert Camus",
     pages: 123,
-    readingTime: 123, // ~2 hours
+    wordCount: 36000,
+    readingTime: Math.ceil(36000 / 275), // ~131 minutes (2.2 hours)
   },
   {
     title: "The Picture of Dorian Gray",
     author: "Oscar Wilde",
     pages: 254,
-    readingTime: 254, // ~4.2 hours
+    wordCount: 78000,
+    readingTime: Math.ceil(78000 / 275), // ~284 minutes (4.7 hours)
   },
   {
     title: "Frankenstein",
     author: "Mary Shelley",
     pages: 280,
-    readingTime: 280, // ~4.7 hours
+    wordCount: 75000,
+    readingTime: Math.ceil(75000 / 275), // ~273 minutes (4.5 hours)
   },
   {
     title: "Dracula",
     author: "Bram Stoker",
     pages: 418,
-    readingTime: 418, // ~7 hours
+    wordCount: 160000,
+    readingTime: Math.ceil(160000 / 275), // ~582 minutes (9.7 hours)
   },
   {
     title: "The Time Machine",
     author: "H.G. Wells",
     pages: 118,
-    readingTime: 118, // ~2 hours
+    wordCount: 32000,
+    readingTime: Math.ceil(32000 / 275), // ~116 minutes (1.9 hours)
   },
   {
     title: "The War of the Worlds",
     author: "H.G. Wells",
     pages: 192,
-    readingTime: 192, // ~3.2 hours
+    wordCount: 59000,
+    readingTime: Math.ceil(59000 / 275), // ~215 minutes (3.6 hours)
   },
   {
     title: "The Invisible Man",
     author: "H.G. Wells",
     pages: 180,
-    readingTime: 180, // ~3 hours
+    wordCount: 52000,
+    readingTime: Math.ceil(52000 / 275), // ~189 minutes (3.2 hours)
   },
   {
     title: "The Island of Dr. Moreau",
     author: "H.G. Wells",
     pages: 160,
-    readingTime: 160, // ~2.7 hours
+    wordCount: 40000,
+    readingTime: Math.ceil(40000 / 275), // ~146 minutes (2.4 hours)
   },
 ]
 
