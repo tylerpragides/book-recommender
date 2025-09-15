@@ -143,7 +143,7 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div className="flex gap-4">
                   <Input
                     type="number"
@@ -157,7 +157,7 @@ export default function Home() {
                     type="submit"
                     disabled={loading}
                     onClick={() => {
-                      // Scroll to bottom after a delay to allow results to render
+                      // Scroll to the book recommendation after a delay to allow results to render
                       setTimeout(() => {
                         document.getElementById('book-recommendation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                       }, 500)
@@ -250,7 +250,7 @@ export default function Home() {
           )}
 
           <div className="text-center text-sm text-gray-500 dark:text-gray-400">
-            <p>Reading time estimates are based on your selected reading speed of {readingSpeed[0]} words per minute.</p>
+            <p>Suggestions are from a curated list of classic books. Feel free to contact me to suggest your own!</p>
           </div>
         </div>
       </div>

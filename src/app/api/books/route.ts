@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get all books and calculate reading times based on custom speed
-    const allBooks = await prisma.book.findMany()
+    const allBooks = await prisma.book.findMany({orderBy: {readingTime: 'desc'}})
 
     // Calculate reading times based on custom speed
     const booksWithCustomReadingTime = allBooks.map(book => ({
