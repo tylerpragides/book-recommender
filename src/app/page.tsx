@@ -61,7 +61,12 @@ export default function Home() {
         params.append('exclude', excludeId.toString())
       }
 
-      const response = await fetch(`/api/books?${params}`)
+      // Add minimum loading time to prevent flickering
+      const [response] = await Promise.all([
+        fetch(`/api/books?${params}`),
+        new Promise(resolve => setTimeout(resolve, 300)) // Minimum 300ms loading
+      ])
+      
       const data = await response.json()
 
       if (!response.ok) {
@@ -148,8 +153,17 @@ export default function Home() {
                     className="flex-1"
                     min="1"
                   />
-                  <Button type="submit" disabled={loading}>
-                    {loading ? 'Finding...' : 'Find Book'}
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    onClick={() => {
+                      // Scroll to bottom after a delay to allow results to render
+                      setTimeout(() => {
+                        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+                      }, 500)
+                    }}
+                  >
+                    {loading ? 'Finding...' : 'Find the Perfect Book'}
                   </Button>
                 </div>
                 {error && (
@@ -204,7 +218,7 @@ export default function Home() {
                 {book.canComplete && book.isLongest && (
                   <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">🏆 Best Match!</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">🏆 Perfect Match!</span>
                     </div>
                     <p className="text-sm text-emerald-700 dark:text-emerald-300">
                       This is the longest book you can finish!
@@ -215,7 +229,7 @@ export default function Home() {
                 {book.canComplete && !book.isLongest && (
                   <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-green-600 dark:text-green-400 font-semibold">✅ Perfect Match!</span>
+                      <span className="text-green-600 dark:text-green-400 font-semibold">✅  Excellent Match!</span>
                     </div>
                     <p className="text-sm text-green-700 dark:text-green-300">
                       You can complete this entire book in your available time.
