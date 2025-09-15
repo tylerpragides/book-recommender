@@ -166,14 +166,24 @@ export default function Home() {
                   </div>
                 )}
                 
-                {book.canComplete && (
+                {book.canComplete && book.isLongest && (
+                  <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">🏆 Best Match!</span>
+                    </div>
+                    <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                      You can complete this entire book in your available time. This is the longest book you can finish!
+                    </p>
+                  </div>
+                )}
+                
+                {book.canComplete && !book.isLongest && (
                   <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
                     <div className="flex items-center gap-2">
                       <span className="text-green-600 dark:text-green-400 font-semibold">✅ Perfect Match!</span>
                     </div>
                     <p className="text-sm text-green-700 dark:text-green-300">
                       You can complete this entire book in your available time.
-                      {book.isLongest && " This is the longest book you can finish!"}
                     </p>
                   </div>
                 )}
