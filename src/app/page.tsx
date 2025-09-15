@@ -11,6 +11,9 @@ interface Book {
   author: string
   pages: number
   readingTime: number
+  canComplete: boolean
+  pagesReadable: number
+  totalPages: number
 }
 
 export default function Home() {
@@ -134,6 +137,35 @@ export default function Home() {
                     <span className="font-semibold">Reading Time:</span> {formatTime(book.readingTime)}
                   </div>
                 </div>
+                
+                {!book.canComplete && (
+                  <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-yellow-600 dark:text-yellow-400 font-semibold">📖 Reading Progress</span>
+                    </div>
+                    <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                      You can read <span className="font-semibold">{book.pagesReadable} / {book.totalPages}</span> pages in your available time.
+                    </p>
+                    <div className="mt-2 bg-yellow-200 dark:bg-yellow-800 rounded-full h-2">
+                      <div 
+                        className="bg-yellow-500 dark:bg-yellow-400 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${(book.pagesReadable / book.totalPages) * 100}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                
+                {book.canComplete && (
+                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-green-600 dark:text-green-400 font-semibold">✅ Perfect Match!</span>
+                    </div>
+                    <p className="text-sm text-green-700 dark:text-green-300">
+                      You can complete this entire book in your available time.
+                    </p>
+                  </div>
+                )}
+                
                 <Button 
                   onClick={handleFindAnother} 
                   variant="outline" 

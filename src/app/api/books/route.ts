@@ -16,48 +16,56 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid time parameter' }, { status: 400 })
     }
 
-    // Find books that can be read within the given time
-    // Allow some flexibility (±20% of the time)
-    const minTime = Math.max(1, Math.floor(time * 0.8))
-    const maxTime = Math.floor(time * 1.2)
-
-    const whereClause: any = {
+    // First, try to find books that can be completed within the given time
+    const completableWhereClause: any = {
       readingTime: {
-        gte: minTime,
-        lte: maxTime,
+        lte: time, // Can be completed within the time
       },
     }
 
     // Exclude a specific book if provided (for "Find Another" functionality)
     if (excludeId) {
-      whereClause.id = {
+      completableWhereClause.id = {
         not: parseInt(excludeId),
       }
     }
 
-    const books = await prisma.book.findMany({
-      where: whereClause,
+    const completableBooks = await prisma.book.findMany({
+      where: completableWhereClause,
     })
 
-    if (books.length === 0) {
-      // If no books fit exactly, find the closest one
-      const closestBook = await prisma.book.findFirst({
-        where: excludeId ? { id: { not: parseInt(excludeId) } } : {},
-        orderBy: {
-          readingTime: 'asc',
-        },
+    if (completableBooks.length > 0) {
+      // Return a random book that can be completed
+      const randomBook = completableBooks[Math.floor(Math.random() * completableBooks.length)]
+      return NextResponse.json({
+        ...randomBook,
+        canComplete: true,
+        pagesReadable: randomBook.pages,
+        totalPages: randomBook.pages
       })
-      
-      if (closestBook) {
-        return NextResponse.json(closestBook)
-      }
-      
-      return NextResponse.json({ error: 'No books found' }, { status: 404 })
     }
 
-    // Return a random book from the matching ones
-    const randomBook = books[Math.floor(Math.random() * books.length)]
-    return NextResponse.json(randomBook)
+    // If no books can be completed, find the shortest book
+    const shortestBook = await prisma.book.findFirst({
+      where: excludeId ? { id: { not: parseInt(excludeId) } } : {},
+      orderBy: {
+        readingTime: 'asc',
+      },
+    })
+    
+    if (shortestBook) {
+      // Calculate how many pages can be read in the available time
+      const pagesReadable = Math.floor((time / shortestBook.readingTime) * shortestBook.pages)
+      
+      return NextResponse.json({
+        ...shortestBook,
+        canComplete: false,
+        pagesReadable: Math.min(pagesReadable, shortestBook.pages),
+        totalPages: shortestBook.pages
+      })
+    }
+    
+    return NextResponse.json({ error: 'No books found' }, { status: 404 })
   } catch (error) {
     console.error('Error fetching books:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
