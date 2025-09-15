@@ -32,16 +32,30 @@ export async function GET(request: NextRequest) {
 
     const completableBooks = await prisma.book.findMany({
       where: completableWhereClause,
+      orderBy: {
+        readingTime: 'desc', // Prioritize longest books that can be completed
+      },
     })
 
     if (completableBooks.length > 0) {
-      // Return a random book that can be completed
-      const randomBook = completableBooks[Math.floor(Math.random() * completableBooks.length)]
+      // If we have an excludeId, filter out that book and still prioritize longest
+      let availableBooks = completableBooks
+      if (excludeId) {
+        availableBooks = completableBooks.filter(book => book.id !== parseInt(excludeId))
+      }
+      
+      // If no books available after filtering, fall back to all completable books
+      if (availableBooks.length === 0) {
+        availableBooks = completableBooks
+      }
+      
+      // Return the longest book that can be completed (first in the ordered list)
+      const longestBook = availableBooks[0]
       return NextResponse.json({
-        ...randomBook,
+        ...longestBook,
         canComplete: true,
-        pagesReadable: randomBook.pages,
-        totalPages: randomBook.pages
+        pagesReadable: longestBook.pages,
+        totalPages: longestBook.pages
       })
     }
 

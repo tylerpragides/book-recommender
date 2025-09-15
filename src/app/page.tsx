@@ -161,7 +161,7 @@ export default function Home() {
                       <span className="text-green-600 dark:text-green-400 font-semibold">✅ Perfect Match!</span>
                     </div>
                     <p className="text-sm text-green-700 dark:text-green-300">
-                      You can complete this entire book in your available time.
+                      You can complete this entire book in your available time. This is the longest book you can finish!
                     </p>
                   </div>
                 )}
