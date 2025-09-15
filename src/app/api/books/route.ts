@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const timeMinutes = searchParams.get('time')
     const excludeId = searchParams.get('exclude')
+    const speedParam = searchParams.get('speed')
 
     if (!timeMinutes) {
       return NextResponse.json({ error: 'Time parameter is required' }, { status: 400 })
@@ -16,17 +17,28 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid time parameter' }, { status: 400 })
     }
 
-    // First, get ALL books that can be completed within the given time (without exclusions)
-    const allCompletableBooks = await prisma.book.findMany({
-      where: {
-        readingTime: {
-          lte: time, // Can be completed within the time
-        },
-      },
+    const readingSpeed = speedParam ? parseInt(speedParam) : 275
+    if (isNaN(readingSpeed) || readingSpeed < 100 || readingSpeed > 500) {
+      return NextResponse.json({ error: 'Invalid reading speed parameter' }, { status: 400 })
+    }
+
+    // Get all books and calculate reading times based on custom speed
+    const allBooks = await prisma.book.findMany({
       orderBy: {
-        readingTime: 'desc', // Prioritize longest books that can be completed
+        wordCount: 'desc', // Order by word count (longest books first)
       },
     })
+
+    // Calculate reading times based on custom speed
+    const booksWithCustomReadingTime = allBooks.map(book => ({
+      ...book,
+      readingTime: Math.ceil(book.wordCount / readingSpeed)
+    }))
+
+    // Filter books that can be completed within the given time
+    const allCompletableBooks = booksWithCustomReadingTime.filter(book => 
+      book.readingTime <= time
+    )
 
     if (allCompletableBooks.length > 0) {
       // If we have an excludeId, filter out that book
@@ -57,12 +69,16 @@ export async function GET(request: NextRequest) {
     }
 
     // If no books can be completed, find the shortest book
-    const shortestBook = await prisma.book.findFirst({
-      where: excludeId ? { id: { not: parseInt(excludeId) } } : {},
-      orderBy: {
-        readingTime: 'asc',
-      },
-    })
+    let availableBooks = booksWithCustomReadingTime
+    if (excludeId) {
+      availableBooks = booksWithCustomReadingTime.filter(book => book.id !== parseInt(excludeId))
+    }
+    
+    if (availableBooks.length === 0) {
+      availableBooks = booksWithCustomReadingTime
+    }
+    
+    const shortestBook = availableBooks[availableBooks.length - 1] // Last book (shortest)
     
     if (shortestBook) {
       // Calculate how many words can be read in the available time
