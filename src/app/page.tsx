@@ -101,7 +101,7 @@ export default function Home() {
               Book Recommender
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
-              Enter how much time you have to read, and we'll recommend a perfect book for you!
+              Enter how much time you have to read, and we&apos;ll recommend a perfect book for you!
             </p>
           </div>
 
